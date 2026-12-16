@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,3 +25,14 @@ jobs:
         with:
           name: DPISwitcher-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Publicar APK na branch apk
+        run: |
+          mkdir /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/DPISwitcher.apk
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git checkout --orphan apk
+          git rm -rf . -q
+          cp /tmp/out/DPISwitcher.apk .
+          git add DPISwitcher.apk
+          git commit -m "APK"
+          git push -f origin apk
