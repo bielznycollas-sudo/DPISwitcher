@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tamanho da Fonte</string>
+    <string name="widget_title">Tamanho da fonte</string>
+    <string name="widget_description">Aumenta ou diminui o tamanho da fonte do sistema, um nível por toque.</string>
+
+    <string name="level_fmt">Nível %1$d de %2$d</string>
+    <string name="msg_ok">Fonte no nível %1$d de %2$d (%3$s).</string>
+    <string name="msg_at_min">A fonte já está no menor nível.</string>
+    <string name="msg_at_max">A fonte já está no maior nível.</string>
+
+    <string name="err_not_installed">Shizuku não está instalado.</string>
+    <string name="err_not_running">Shizuku não está em execução. Inicie o serviço e tente de novo.</string>
+    <string name="err_permission_requested">Autorização solicitada. Conceda no Shizuku e toque novamente.</string>
+    <string name="err_permission_blocked">Permissão negada. Conceda o acesso no app Shizuku.</string>
+    <string name="err_service">Não foi possível conectar ao serviço do Shizuku.</string>
+    <string name="err_command">O sistema recusou a alteração. %1$s</string>
+    <string name="err_not_stored">O sistema não guardou a fonte: pedido %1$s, lido %2$s. %3$s</string>
+
+    <string name="shizuku_ready">Shizuku conectado e autorizado.</string>
+    <string name="shizuku_needs">Shizuku ativo. Autorize este app para alterar a fonte.</string>
+    <string name="shizuku_blocked">Autorização negada. Conceda o acesso dentro do app Shizuku.</string>
+    <string name="shizuku_stopped">Shizuku não está em execução. Inicie o serviço e volte aqui.</string>
+    <string name="shizuku_missing">Shizuku não instalado. Instale e inicie o serviço.</string>
+    <string name="btn_authorize">Autorizar</string>
+    <string name="btn_open_shizuku">Abrir Shizuku</string>
+</resources>

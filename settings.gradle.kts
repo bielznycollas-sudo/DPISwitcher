@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "DPISwitcher"
 include(":app")
+include(":fontwidget")
