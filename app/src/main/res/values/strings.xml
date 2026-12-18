@@ -12,6 +12,7 @@
     <string name="restore_fmt">Restaurar original (%1$d dp)</string>
 
     <string name="msg_applied">Largura mínima de %1$d dp aplicada.</string>
+    <string name="msg_applied_font">Largura mínima de %1$d dp aplicada. Fonte gravada: %2$s.</string>
     <string name="msg_restored">Original restaurado (%1$d dp).</string>
 
     <string name="err_not_installed">Shizuku não está instalado.</string>

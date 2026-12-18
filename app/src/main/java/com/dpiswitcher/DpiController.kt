@@ -11,7 +11,7 @@ object DpiController {
 
     sealed class Result {
         /** [density] é a densidade (dpi) efetivamente aplicada. */
-        data class Success(val density: Int) : Result()
+        data class Success(val density: Int, val fontScale: Float? = null) : Result()
         data class Failure(val reason: Reason, val detail: String? = null) : Result()
     }
 
@@ -106,11 +106,22 @@ object DpiController {
         DpiStore.rememberVerified(app, density)
 
         if (fontLevel != null) {
-            val font = ShizukuClient.exec(service, FontScale.command(fontLevel))
+            val wanted = FontScale.scaleForLevel(fontLevel)
+            val put = ShizukuClient.exec(service, FontScale.command(fontLevel))
                 ?: return Result.Failure(Reason.SERVICE_UNAVAILABLE)
-            if (font.exitCode != 0) {
-                return Result.Failure(Reason.COMMAND_FAILED, "fonte: " + font.output.trim())
+            if (put.exitCode != 0) {
+                return Result.Failure(Reason.COMMAND_FAILED, "fonte: " + put.output.trim())
             }
+            // Lê de volta para confirmar que o sistema realmente guardou o valor.
+            val readBack = ShizukuClient.exec(service, "settings get system font_scale")
+                ?.output?.trim()?.toFloatOrNull()
+            if (readBack == null || kotlin.math.abs(readBack - wanted) > 0.011f) {
+                return Result.Failure(
+                    Reason.COMMAND_FAILED,
+                    "fonte: pedido $wanted, lido $readBack. ${put.output.trim()}"
+                )
+            }
+            return Result.Success(density, readBack)
         }
         return Result.Success(density)
     }
@@ -119,7 +130,9 @@ object DpiController {
         is Result.Success -> {
             val sw = ScreenInfo.swForDensity(context, result.density)
             if (restoring) context.getString(R.string.msg_restored, sw)
-            else context.getString(R.string.msg_applied, sw)
+            else if (result.fontScale != null) {
+                context.getString(R.string.msg_applied_font, sw, String.format(java.util.Locale.US, "%.2f", result.fontScale))
+            } else context.getString(R.string.msg_applied, sw)
         }
         is Result.Failure -> when (result.reason) {
             Reason.NOT_INSTALLED -> context.getString(R.string.err_not_installed)
