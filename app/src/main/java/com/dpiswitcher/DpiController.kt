@@ -107,18 +107,28 @@ object DpiController {
 
         if (fontLevel != null) {
             val wanted = FontScale.scaleForLevel(fontLevel)
-            val put = ShizukuClient.exec(service, FontScale.command(fontLevel))
-                ?: return Result.Failure(Reason.SERVICE_UNAVAILABLE)
-            if (put.exitCode != 0) {
-                return Result.Failure(Reason.COMMAND_FAILED, "fonte: " + put.output.trim())
+            var readBack: Float? = null
+            var lastOutput = ""
+            // A troca de densidade reconfigura o sistema; espera um pouco e grava de novo
+            // se o valor não ficar (até 3 tentativas).
+            for (attempt in 1..3) {
+                Thread.sleep(if (attempt == 1) 600L else 900L)
+                val put = ShizukuClient.exec(service, FontScale.command(fontLevel))
+                    ?: return Result.Failure(Reason.SERVICE_UNAVAILABLE)
+                lastOutput = put.output.trim()
+                if (put.exitCode != 0) {
+                    return Result.Failure(Reason.COMMAND_FAILED, "fonte: $lastOutput")
+                }
+                Thread.sleep(300L)
+                // Lê de volta para confirmar que o sistema realmente guardou o valor.
+                readBack = ShizukuClient.exec(service, "settings get system font_scale")
+                    ?.output?.trim()?.toFloatOrNull()
+                if (readBack != null && kotlin.math.abs(readBack - wanted) <= 0.011f) break
             }
-            // Lê de volta para confirmar que o sistema realmente guardou o valor.
-            val readBack = ShizukuClient.exec(service, "settings get system font_scale")
-                ?.output?.trim()?.toFloatOrNull()
             if (readBack == null || kotlin.math.abs(readBack - wanted) > 0.011f) {
                 return Result.Failure(
                     Reason.COMMAND_FAILED,
-                    "fonte: pedido $wanted, lido $readBack. ${put.output.trim()}"
+                    "fonte: pedido $wanted, lido $readBack. $lastOutput"
                 )
             }
             return Result.Success(density, readBack)
