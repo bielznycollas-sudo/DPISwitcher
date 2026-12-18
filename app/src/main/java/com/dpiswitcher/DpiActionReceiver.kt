@@ -12,13 +12,13 @@ class DpiActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != DpiWidgetProvider.ACTION_SET_DPI) return
-        val dpi = intent.getIntExtra(DpiWidgetProvider.EXTRA_DPI, -1)
+        val sw = intent.getIntExtra(DpiWidgetProvider.EXTRA_DPI, -1)
         val app = context.applicationContext
         val pending = goAsync()
 
         Thread {
             try {
-                val result = DpiController.setDpi(app, dpi)
+                val result = DpiController.setSmallestWidth(app, sw)
                 if (result is DpiController.Result.Failure) {
                     val text = DpiController.message(app, result)
                     Handler(Looper.getMainLooper()).post {

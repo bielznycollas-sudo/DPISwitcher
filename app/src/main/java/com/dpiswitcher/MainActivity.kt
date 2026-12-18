@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvCurrent: TextView
     private lateinit var tvFeedback: TextView
+    private lateinit var tvDensity: TextView
     private lateinit var btnLow: MaterialButton
     private lateinit var btnHigh: MaterialButton
     private lateinit var inputLayout: TextInputLayout
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
 
         tvCurrent = findViewById(R.id.current_dpi)
         tvFeedback = findViewById(R.id.feedback)
+        tvDensity = findViewById(R.id.current_density)
         btnLow = findViewById(R.id.btn_low)
         btnHigh = findViewById(R.id.btn_high)
         inputLayout = findViewById(R.id.input_layout)
@@ -67,8 +69,8 @@ class MainActivity : AppCompatActivity() {
 
         btnLow.text = DpiRules.PRESET_LOW.toString()
         btnHigh.text = DpiRules.PRESET_HIGH.toString()
-        btnLow.setOnClickListener { runAction { DpiController.setDpi(applicationContext, DpiRules.PRESET_LOW) } }
-        btnHigh.setOnClickListener { runAction { DpiController.setDpi(applicationContext, DpiRules.PRESET_HIGH) } }
+        btnLow.setOnClickListener { runAction { DpiController.setSmallestWidth(applicationContext, DpiRules.PRESET_LOW) } }
+        btnHigh.setOnClickListener { runAction { DpiController.setSmallestWidth(applicationContext, DpiRules.PRESET_HIGH) } }
         btnApply.setOnClickListener { applyCustom() }
         btnRestore.setOnClickListener { runAction { DpiController.restoreOriginal(applicationContext) } }
         btnShizuku.setOnClickListener { onShizukuButton() }
@@ -101,14 +103,15 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- ações
 
     private fun applyCustom() {
-        val dpi = DpiRules.parseInput(input.text?.toString())
-        if (dpi == null) {
-            inputLayout.error = getString(R.string.err_invalid, DpiRules.MIN_DPI, DpiRules.MAX_DPI)
+        val range = DpiRules.swRange(ScreenInfo.shortSidePx(this))
+        val sw = DpiRules.parseSw(input.text?.toString(), ScreenInfo.shortSidePx(this))
+        if (sw == null) {
+            inputLayout.error = getString(R.string.err_invalid, range.first, range.last)
             return
         }
         inputLayout.error = null
         hideKeyboard()
-        runAction { DpiController.setDpi(applicationContext, dpi) }
+        runAction { DpiController.setSmallestWidth(applicationContext, sw) }
     }
 
     /** Executa a alteração fora da thread principal; o resultado fica salvo em DpiStore e é exibido por refreshUi(). */
@@ -148,11 +151,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshUi() {
-        val current = DpiStore.currentDpi(this)
+        val density = DpiStore.currentDpi(this)
+        val current = ScreenInfo.swForDensity(this, density)
         showCurrent(current)
+        tvDensity.text = getString(R.string.density_fmt, density)
         styleQuickButton(btnLow, DpiRules.PRESET_LOW, current)
         styleQuickButton(btnHigh, DpiRules.PRESET_HIGH, current)
-        btnRestore.text = getString(R.string.restore_fmt, DpiStore.original(this))
+        btnRestore.text = getString(R.string.restore_fmt, ScreenInfo.swForDensity(this, DpiStore.original(this)))
         renderFeedback()
         renderShizuku()
     }
@@ -170,7 +175,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleQuickButton(button: MaterialButton, dpi: Int, current: Int) {
-        val active = dpi == current
+        val active = DpiRules.matchesPreset(current, dpi)
         button.backgroundTintList = ColorStateList.valueOf(
             getColor(if (active) R.color.accent else R.color.graphite_light)
         )

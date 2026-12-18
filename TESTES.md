@@ -15,8 +15,8 @@ Rodar com: `./gradlew testDebugUnitTest`
 
 | # | Teste | Como fazer | Resultado esperado | Status |
 |---|-------|-----------|--------------------|--------|
-| 1 | Aplicar 384 | App → botão 384 | Tela muda; DPI atual = 384; mensagem verde; `adb shell wm density` mostra `Override density: 384` | Não testado |
-| 2 | Aplicar 675 | App → botão 675 | Idem com 675 | Não testado |
+| 1 | Aplicar 384 | App → botão 384 | Largura mínima = 384 dp e fonte no 7º nível; mensagem verde; `adb shell wm density` mostra `Override density: 384` | Não testado |
+| 2 | Aplicar 675 | App → botão 675 | Largura mínima = 675 dp (elementos menores que no 384) e fonte no 9º nível | Não testado |
 | 3 | Alteração manual | Digitar 500 → Aplicar | DPI = 500 e confirmação; digitar 50 ou 5000 mostra erro sem alterar | Não testado |
 | 4 | Leitura da DPI atual | Abrir o app após alterar por ADB | Valor exibido = `wm density` | Não testado |
 | 5 | Restaurar original | Botão "Restaurar DPI original" | Volta ao valor do rótulo; valor original não muda após várias alterações | Não testado |

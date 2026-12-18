@@ -1,17 +1,48 @@
 package com.dpiswitcher
 
-/** Lógica pura (sem Android) para validar entradas e interpretar a saída do shell. */
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
+/**
+ * Lógica pura (sem Android).
+ *
+ * Os valores que o usuário vê (384, 675...) são a LARGURA MÍNIMA em dp ("smallest width"):
+ *   sw = menorLadoEmPixels * 160 / densidade
+ * Quanto maior a largura mínima, menores ficam os elementos.
+ */
 object DpiRules {
     const val MIN_DPI = 72
     const val MAX_DPI = 1000
-    const val PRESET_LOW = 384
-    const val PRESET_HIGH = 675
 
-    /** Converte o texto digitado em DPI válida, ou null se vazio/inválido/fora do intervalo. */
-    fun parseInput(text: String?): Int? {
-        val value = text?.trim()?.toIntOrNull() ?: return null
-        return if (value in MIN_DPI..MAX_DPI) value else null
+    /** Predefinições (largura mínima em dp). */
+    const val PRESET_LOW = 384   // padrão do aparelho
+    const val PRESET_HIGH = 675  // modo "PC": elementos menores
+
+    /** Tolerância ao comparar a largura mínima atual com uma predefinição (arredondamento da densidade). */
+    private const val MATCH_TOLERANCE = 1
+
+    fun densityForSw(shortSidePx: Int, sw: Int): Int =
+        (shortSidePx * 160.0 / sw).roundToInt()
+
+    fun swForDensity(shortSidePx: Int, density: Int): Int =
+        (shortSidePx * 160.0 / density).roundToInt()
+
+    /** Intervalo de larguras mínimas cuja densidade resultante fica entre MIN_DPI e MAX_DPI. */
+    fun swRange(shortSidePx: Int): IntRange {
+        val lo = ceil(shortSidePx * 160.0 / MAX_DPI).toInt()
+        val hi = floor(shortSidePx * 160.0 / MIN_DPI).toInt()
+        return lo..hi
     }
+
+    /** Converte o texto digitado em largura mínima válida, ou null. */
+    fun parseSw(text: String?, shortSidePx: Int): Int? {
+        val value = text?.trim()?.toIntOrNull() ?: return null
+        return if (value in swRange(shortSidePx)) value else null
+    }
+
+    fun matchesPreset(currentSw: Int, presetSw: Int): Boolean =
+        kotlin.math.abs(currentSw - presetSw) <= MATCH_TOLERANCE
 
     /**
      * Interpreta a saída de `wm density`:

@@ -2,16 +2,17 @@
 <resources>
     <string name="app_name">DPI Switcher</string>
 
-    <string name="label_current">DPI ATUAL</string>
+    <string name="label_current">LARGURA MÍNIMA (dp)</string>
+    <string name="density_fmt">densidade %1$d dpi</string>
     <string name="label_quick">ATALHOS</string>
     <string name="label_custom">PERSONALIZADA</string>
     <string name="label_shizuku">SHIZUKU</string>
-    <string name="hint_dpi">Valor de DPI</string>
+    <string name="hint_dpi">Largura mínima (dp)</string>
     <string name="btn_apply">Aplicar</string>
-    <string name="restore_fmt">Restaurar DPI original (%1$d)</string>
+    <string name="restore_fmt">Restaurar original (%1$d dp)</string>
 
-    <string name="msg_applied">%1$d DPI aplicada com sucesso.</string>
-    <string name="msg_restored">DPI original (%1$d) restaurada.</string>
+    <string name="msg_applied">Largura mínima de %1$d dp aplicada.</string>
+    <string name="msg_restored">Original restaurado (%1$d dp).</string>
 
     <string name="err_not_installed">Shizuku não está instalado.</string>
     <string name="err_not_running">Shizuku não está em execução. Inicie o serviço e tente de novo.</string>
@@ -19,7 +20,7 @@
     <string name="err_permission_blocked">Permissão negada. Conceda o acesso no app Shizuku.</string>
     <string name="err_service">Não foi possível conectar ao serviço do Shizuku.</string>
     <string name="err_command">O sistema recusou a alteração. %1$s</string>
-    <string name="err_invalid">Valor inválido. Use de %1$d a %2$d.</string>
+    <string name="err_invalid">Valor inválido. Use de %1$d a %2$d dp.</string>
 
     <string name="shizuku_ready_title">Shizuku conectado</string>
     <string name="shizuku_ready_desc">Serviço ativo e app autorizado.</string>
@@ -34,6 +35,6 @@
     <string name="shizuku_btn_authorize">Autorizar</string>
     <string name="shizuku_btn_open">Abrir Shizuku</string>
 
-    <string name="widget_current_fmt">%1$d dpi</string>
-    <string name="widget_description">Alterna a DPI do sistema entre 384 e 675.</string>
+    <string name="widget_current_fmt">%1$d dp</string>
+    <string name="widget_description">Alterna a largura mínima entre 384 e 675 dp e ajusta o tamanho da fonte.</string>
 </resources>

@@ -33,7 +33,7 @@ class DpiWidgetProvider : AppWidgetProvider() {
         }
 
         fun buildViews(context: Context): RemoteViews {
-            val current = DpiStore.currentDpi(context)
+            val current = ScreenInfo.swForDensity(context, DpiStore.currentDpi(context))
             val views = RemoteViews(context.packageName, R.layout.widget_dpi)
             views.setTextViewText(R.id.widget_current, context.getString(R.string.widget_current_fmt, current))
             bindButton(context, views, R.id.widget_btn_low, DpiRules.PRESET_LOW, current)
@@ -42,7 +42,7 @@ class DpiWidgetProvider : AppWidgetProvider() {
         }
 
         private fun bindButton(context: Context, views: RemoteViews, viewId: Int, dpi: Int, current: Int) {
-            val active = dpi == current
+            val active = DpiRules.matchesPreset(current, dpi)
             views.setTextViewText(viewId, if (active) "✓ $dpi" else dpi.toString())
             views.setInt(
                 viewId,
